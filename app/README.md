@@ -63,6 +63,12 @@ Installer la dépendance Flask
 uv add Flask
 ```
 
+Finalement, tester le démarrage de l'application en mode debug avec la commande
+
+```bash
+uv run flask --app newsletter run --debug --port 5001
+```
+
 ### Valider l'email transmis
 
 Selon les spécifications utilisateur, s'assurer que le paramètre email répond aux critères d'un email : `chaine@domain.extension`

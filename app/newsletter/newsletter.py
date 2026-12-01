@@ -84,6 +84,7 @@ def welcome():
 @app.get('/subscribe')
 def subscribe():
     email = request.args.get('email', '')
+    #TODO: match the email against a regexp
     res_email = ''
     res_sub = ''
     if email:
