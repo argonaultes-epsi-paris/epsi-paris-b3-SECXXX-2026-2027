@@ -8,6 +8,8 @@ Pour démarrer l'application vulnérable
 docker run --rm -p 5000:5000 -e DB_FILE=newsletter.db -e SECRET_KEY=testtest gaelroustan/newsletter:latest
 ```
 
+Accéder ensuite à l'application à travers votre navigateur en utilisant l'adresse http://localhost:5000.
+
 ## Mission 1
 
 A partir de la route `/subscribe`, il faut récupérer la date de première inscription.
