@@ -46,3 +46,33 @@ A partir de la route `/subscribe`, récupérer tous les inscrits.
 ```sql
 ' UNION select group_concat(email, ','), null from subscribers;--
 ```
+
+## Correction application
+
+### Conversion en projet UV
+
+Utiliser la commande d'initialisation de projet
+
+```bash
+uv init --bare  . --python 3.14
+```
+
+Installer la dépendance Flask
+
+```bash
+uv add Flask
+```
+
+### Valider l'email transmis
+
+Selon les spécifications utilisateur, s'assurer que le paramètre email répond aux critères d'un email : `chaine@domain.extension`
+
+### Evaluer le risque du ReDos
+
+ReDos ? Regular Expression Denial Of Service
+
+DDoS ? Distributed Denial Of Service
+
+### Séparer l'email dans un modèle dédié
+
+Revoir la POO dans Python
