@@ -77,6 +77,8 @@ Selon les spécifications utilisateur, s'assurer que le paramètre email répond
 
 ReDos ? Regular Expression Denial Of Service
 
+Voir quelques exemples de [ReDos](https://community.owasp.org/attacks/Regular_expression_Denial_of_Service_-_ReDoS) sur le portail OWASP.
+
 DDoS ? Distributed Denial Of Service
 
 ### Séparer l'email dans un modèle dédié
