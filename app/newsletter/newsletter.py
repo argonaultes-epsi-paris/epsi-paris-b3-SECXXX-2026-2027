@@ -89,7 +89,7 @@ def subscribe():
     user_email = UserEmail(email_input)
     user_subscribed = UserSubscribed(email_input)
     with sqlite3.connect('newsletter.db') as conn:
-        res = conn.execute(f'SELECT email, subscribed_at FROM subscribers WHERE email = \'{user_email.email}\'') 
+        res = conn.execute('SELECT email, subscribed_at FROM subscribers WHERE email = ?', (user_email.email,)) 
         result = res.fetchone()
         if result:
             user_subscribed.subscription_date = result[1]
