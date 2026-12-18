@@ -46,7 +46,7 @@
     </head>
     <body>
         <h1>Newsletter subscription</h1>
-        {% if email %}
+        {% if email and sub %}
             <div class="email-ok">Congratulations</div>
             <div class="email-ok"><strong>{{ email }}</strong></div>
             <div class="email-ok">subscribed at</div>

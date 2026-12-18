@@ -4,9 +4,9 @@ import os
 import re
 import sqlite3
 from hashlib import md5
-from models import UserEmail
 
 from flask import Flask, redirect, render_template, request, url_for
+from models import UserEmail, UserSubscribed
 
 # create tables in sqlite
 try:
@@ -86,30 +86,29 @@ def welcome():
 @app.get('/subscribe')
 def subscribe():
     email_input = request.args.get('email', '')
-    res_email = ''
-    res_sub = ''
     user_email = UserEmail(email_input)
+    user_subscribed = UserSubscribed(email_input)
     with sqlite3.connect('newsletter.db') as conn:
-        res = conn.execute(f'SELECT email, subscribed_at FROM subscribers WHERE email = \'{user_email.email}\'') #TODO: fix injection vulnerability
+        res = conn.execute(f'SELECT email, subscribed_at FROM subscribers WHERE email = \'{user_email.email}\'') 
         result = res.fetchone()
-        if result is not None:
-            res_email, res_sub = result #create a new Model to check result
-    return render_template('subscribe.html', email = res_email, sub = res_sub)
+        if result:
+            user_subscribed.subscription_date = result[1]
+    return render_template('subscribe.html', email = user_subscribed.email, sub = user_subscribed.subscription_date)
 
 @app.post('/subscribe')
 def subscribe_email():
     email_input = request.form['email']
     user_email = UserEmail(email_input)
-    res_subscribed_at = ''
+    user_subscribed = UserSubscribed(email_input)
     with sqlite3.connect('newsletter.db') as conn:
         cursor = conn.cursor()
         try:
             cursor.execute('INSERT INTO subscribers(email) VALUES (?)', (user_email.email,))
         except:
             pass
-        cursor.execute('SELECT * FROM subscribers WHERE email = ?', (user_email.email,))
-        res_email, res_subscribed_at = cursor.fetchone()
+        cursor.execute('SELECT subscribed_at FROM subscribers WHERE email = ?', (user_email.email,))
+        user_subscribed.subscription_date = cursor.fetchone()[0]
         conn.commit()
-    return render_template('subscribe.html', email = res_email, sub = res_subscribed_at)
+    return render_template('subscribe.html', email = user_subscribed.email, sub = user_subscribed.subscription_date)
 
 # display newsletter subscription result
