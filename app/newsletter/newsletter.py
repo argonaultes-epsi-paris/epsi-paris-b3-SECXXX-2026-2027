@@ -4,6 +4,7 @@ import os
 import re
 import sqlite3
 from hashlib import md5
+from .models import UserEmail
 
 from flask import Flask, redirect, render_template, request, url_for
 
@@ -89,7 +90,9 @@ def subscribe():
     res_sub = ''
     email_pattern = re.compile('^[a-z]+@[a-z]+\\.[a-z]{1,3}$')
     email_matched = email_pattern.match(email_input)
-    if email_matched:
+    #TODO: implemet UserEmail
+    user_email = UserEmail()
+    if user_email.is_valid():
         with sqlite3.connect('newsletter.db') as conn:
             res = conn.execute(f'SELECT email, subscribed_at FROM subscribers WHERE email = \'{email_input}\'')
             result = res.fetchone()
