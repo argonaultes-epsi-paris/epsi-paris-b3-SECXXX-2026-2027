@@ -14,17 +14,17 @@ try:
 except:
     pass
 connection = sqlite3.connect('newsletter.db')
-connection.execute('CREATE TABLE subscribers (email varchar(200) unique not null, subscribed_at datetime default current_timestamp)')
+connection.execute('CREATE TABLE subscribers (email varchar(200) unique not null, subscribed_at datetime default current_timestamp, avatar text)')
 connection.commit()
 cursor = connection.cursor()
 data = [
-    ('gael@hotmail.com', datetime.datetime(2023, 1, 31, 10, 20)),
-    ('super@msn.com', datetime.datetime(2023, 2, 28, 10, 20)),
-    ('james@lycos.fr', datetime.datetime(1987, 1, 31, 10, 20)),
-    ('tonton@caramail.fr', datetime.datetime(2010, 1, 31, 10, 20)),
-    ('gamer@battle.net', datetime.datetime(2008, 1, 31, 10, 20))
+    ('gael@hotmail.com', datetime.datetime(2023, 1, 31, 10, 20),'<img src="https://testingbot.com/free-online-tools/random-avatar/50?u=1">'),
+    ('super@msn.com', datetime.datetime(2023, 2, 28, 10, 20),'<img src="https://testingbot.com/free-online-tools/random-avatar/50?u=2">'),
+    ('james@lycos.fr', datetime.datetime(1987, 1, 31, 10, 20),'<img src="https://testingbot.com/free-online-tools/random-avatar/50?u=3">'),
+    ('tonton@caramail.fr', datetime.datetime(2010, 1, 31, 10, 20),'<img src="https://testingbot.com/free-online-tools/random-avatar/50?u=4">'),
+    ('gamer@battle.net', datetime.datetime(2008, 1, 31, 10, 20),'<img src="https://testingbot.com/free-online-tools/random-avatar/50?u=5">')
 ]
-cursor.executemany("INSERT INTO subscribers VALUES(?, ?)", data)
+cursor.executemany("INSERT INTO subscribers VALUES(?, ?, ?)", data)
 connection.commit()
 connection.execute('CREATE TABLE newsletters(email varchar(200) references subscribers(email), title varchar(200) not null, send_at datetime not null)')
 connection.commit()
@@ -98,17 +98,31 @@ def subscribe():
 @app.post('/subscribe')
 def subscribe_email():
     email_input = request.form['email']
-    user_email = UserEmail(email_input)
+    avatar_input = request.form['avatar']
+    user_email = UserEmail(email_input, avatar_input)
+    #html code to display avatar
     user_subscribed = UserSubscribed(email_input)
     with sqlite3.connect('newsletter.db') as conn:
         cursor = conn.cursor()
         try:
-            cursor.execute('INSERT INTO subscribers(email) VALUES (?)', (user_email.email,))
-        except:
-            pass
+            cursor.execute('INSERT INTO subscribers(email, avatar) VALUES (?, ?)', (user_email.email,user_email.avatar))
+        except Exception as e:
+            print(e)
         cursor.execute('SELECT subscribed_at FROM subscribers WHERE email = ?', (user_email.email,))
         user_subscribed.subscription_date = cursor.fetchone()[0]
         conn.commit()
     return render_template('subscribe.html', email = user_subscribed.email, sub = user_subscribed.subscription_date)
 
-# display newsletter subscription result
+#TODO: create a new route to display all subscribers
+#TODO: create a new template
+#Objectif: compter le nombre de fois qu'une page est affichée et envoyer l'info à un tiers
+
+@app.get('/subscribers')
+def all_subscribers():
+    all_users = []
+    with sqlite3.connect('newsletter.db') as conn:
+        res = conn.execute('SELECT email, avatar FROM subscribers') 
+        result = res.fetchall()
+        for raw_user in result:
+            all_users.append(UserEmail(raw_user[0], raw_user[1]))
+    return render_template('listsubscribers.html', all_users = all_users)

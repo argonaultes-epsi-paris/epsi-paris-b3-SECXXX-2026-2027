@@ -5,9 +5,14 @@ class UserEmail:
     
     email_pattern = re.compile('^[a-z]+@[a-z]+\\.[a-z]{1,3}$')
     
-    def __init__(self, email = None):
+    def __init__(self, email = None, avatar = None):
         self.__email = email
-        
+        self.__avatar = avatar
+    
+    @property
+    def avatar(self):
+        return self.__avatar
+    
     @property
     def email(self):
         if self.__is_valid():
@@ -24,7 +29,7 @@ class UserEmail:
 class UserSubscribed(UserEmail):
     
     def __init__(self, email = None, subscription_date = None):
-        super().__init__(email)
+        super().__init__(email=email)
         self.__subscription_date = subscription_date
     
     @property
