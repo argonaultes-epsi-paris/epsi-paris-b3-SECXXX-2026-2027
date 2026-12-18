@@ -1,10 +1,11 @@
-from flask import Flask, request, redirect, url_for, render_template
-from hashlib import md5
-import hmac
-import sqlite3
 import datetime
+import hmac
 import os
 import re
+import sqlite3
+from hashlib import md5
+
+from flask import Flask, redirect, render_template, request, url_for
 
 # create tables in sqlite
 try:
@@ -83,15 +84,17 @@ def welcome():
 # display newsletter form to subscribe
 @app.get('/subscribe')
 def subscribe():
-    email = request.args.get('email', '')
-    #TODO: match the email against a regexp
+    email_input = request.args.get('email', '')
     res_email = ''
     res_sub = ''
-    if email:
+    email_pattern = re.compile('^[a-z]+@[a-z]+\\.[a-z]{1,3}$')
+    email_matched = email_pattern.match(email_input)
+    if email_matched:
         with sqlite3.connect('newsletter.db') as conn:
-            res = conn.execute(f'SELECT email, subscribed_at FROM subscribers WHERE email = \'{email}\'')
-            if res.fetchone() is not None:
-                res_email, res_sub = res.fetchone()
+            res = conn.execute(f'SELECT email, subscribed_at FROM subscribers WHERE email = \'{email_input}\'')
+            result = res.fetchone()
+            if result is not None:
+                res_email, res_sub = result
     return render_template('subscribe.html', email = res_email, sub = res_sub)
 
 @app.post('/subscribe')
