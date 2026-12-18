@@ -4,7 +4,7 @@ import os
 import re
 import sqlite3
 from hashlib import md5
-from .models import UserEmail
+from models import UserEmail
 
 from flask import Flask, redirect, render_template, request, url_for
 
@@ -88,29 +88,26 @@ def subscribe():
     email_input = request.args.get('email', '')
     res_email = ''
     res_sub = ''
-    email_pattern = re.compile('^[a-z]+@[a-z]+\\.[a-z]{1,3}$')
-    email_matched = email_pattern.match(email_input)
-    #TODO: implemet UserEmail
-    user_email = UserEmail()
-    if user_email.is_valid():
-        with sqlite3.connect('newsletter.db') as conn:
-            res = conn.execute(f'SELECT email, subscribed_at FROM subscribers WHERE email = \'{email_input}\'')
-            result = res.fetchone()
-            if result is not None:
-                res_email, res_sub = result
+    user_email = UserEmail(email_input)
+    with sqlite3.connect('newsletter.db') as conn:
+        res = conn.execute(f'SELECT email, subscribed_at FROM subscribers WHERE email = \'{user_email.email}\'') #TODO: fix injection vulnerability
+        result = res.fetchone()
+        if result is not None:
+            res_email, res_sub = result #create a new Model to check result
     return render_template('subscribe.html', email = res_email, sub = res_sub)
 
 @app.post('/subscribe')
 def subscribe_email():
-    email = request.form['email']
+    email_input = request.form['email']
+    user_email = UserEmail(email_input)
     res_subscribed_at = ''
     with sqlite3.connect('newsletter.db') as conn:
         cursor = conn.cursor()
         try:
-            cursor.execute('INSERT INTO subscribers(email) VALUES (?)', (email,))
+            cursor.execute('INSERT INTO subscribers(email) VALUES (?)', (user_email.email,))
         except:
             pass
-        cursor.execute('SELECT * FROM subscribers WHERE email = ?', (email,))
+        cursor.execute('SELECT * FROM subscribers WHERE email = ?', (user_email.email,))
         res_email, res_subscribed_at = cursor.fetchone()
         conn.commit()
     return render_template('subscribe.html', email = res_email, sub = res_subscribed_at)
